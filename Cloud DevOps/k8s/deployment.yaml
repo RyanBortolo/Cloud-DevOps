@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders-service
+spec:
+  replicas: 2 # Alta disponibilidade
+  selector:
+    matchLabels:
+      app: orders-service
+  template:
+    metadata:
+      labels:
+        app: orders-service
+    spec:
+      containers:
+      - name: orders-api
+        image: seu-usuario/orders-service:v1 # Imagem versionada
+        ports:
+        - containerPort: 3000
+        resources: # Essencial para Escala (HPA)
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "200m"
+            memory: "256Mi"
+        livenessProbe: # Verifica se o container travou
+          httpGet:
+            path: /health
+            port: 3000
+          initialDelaySeconds: 5
+          periodSeconds: 10
+        readinessProbe: # Verifica se o container está pronto para tráfego
+          httpGet:
+            path: /ready
+            port: 3000
